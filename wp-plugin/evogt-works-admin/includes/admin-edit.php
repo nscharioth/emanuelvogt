@@ -91,9 +91,9 @@ function evogt_render_edit_page( $id ) {
                 <tr>
                     <th scope="row">Aufnahmen (MP3)</th>
                     <td>
-                        <?php evogt_render_media_field( 'evogt_audio_id', $work['audio_attachment_id'], 'audio', 'audio', '1. Aufnahme' ); ?>
-                        <?php evogt_render_media_field( 'evogt_audio2_id', $work['audio2_attachment_id'], 'audio', 'audio', '2. Aufnahme' ); ?>
-                        <p class="description">Bis zu zwei Tonaufnahmen. Sie erscheinen im Werk-Dialog und auf der Startseite unter „Aufnahmen“.</p>
+                        <?php evogt_render_media_field( 'evogt_audio_id', $work['audio_attachment_id'], 'audio', 'audio', '1. Aufnahme', array( 'evogt_audio_on_home', ! isset( $work['audio_on_home'] ) || (int) $work['audio_on_home'] ) ); ?>
+                        <?php evogt_render_media_field( 'evogt_audio2_id', $work['audio2_attachment_id'], 'audio', 'audio', '2. Aufnahme', array( 'evogt_audio2_on_home', ! isset( $work['audio2_on_home'] ) || (int) $work['audio2_on_home'] ) ); ?>
+                        <p class="description">Bis zu zwei Tonaufnahmen. Sie erscheinen immer im Werk-Dialog; auf der Startseite unter „Aufnahmen“ nur, wenn „Auf der Startseite zeigen“ angehakt ist.</p>
                     </td>
                 </tr>
                 <tr>
@@ -117,7 +117,7 @@ function evogt_render_edit_page( $id ) {
 /**
  * Media picker field: hidden id + preview + select/remove buttons.
  */
-function evogt_render_media_field( $name, $attachment_id, $mime, $kind, $label = '' ) {
+function evogt_render_media_field( $name, $attachment_id, $mime, $kind, $label = '', $home = null ) {
     $item = evogt_attachment_item( $attachment_id, $kind );
     $icon = $kind === 'audio' ? 'dashicons-format-audio' : 'dashicons-media-document';
     ?>
@@ -140,6 +140,13 @@ function evogt_render_media_field( $name, $attachment_id, $mime, $kind, $label =
         </p>
         <button type="button" class="button evogt-media-select">Auswählen / Hochladen</button>
         <button type="button" class="button-link-delete evogt-media-remove" <?php echo $item ? '' : 'hidden'; ?>>Entfernen</button>
+        <?php if ( $home ) : list( $home_name, $home_checked ) = $home; ?>
+            <label class="evogt-home-toggle">
+                <input type="hidden" name="<?php echo esc_attr( $home_name ); ?>" value="0">
+                <input type="checkbox" name="<?php echo esc_attr( $home_name ); ?>" value="1" <?php checked( $home_checked ); ?>>
+                Auf der Startseite unter „Aufnahmen“ zeigen
+            </label>
+        <?php endif; ?>
     </div>
     <?php
 }
@@ -187,6 +194,13 @@ function evogt_handle_save_work() {
         $ids[ $col ] = $check;
     }
 
+    // Homepage flags of the recordings (hidden 0 + checkbox 1: the last posted value wins).
+    // A missing field (old form) keeps the default "shown".
+    $flags = array(
+        'audio_on_home'  => ! isset( $_POST['evogt_audio_on_home'] ) || $_POST['evogt_audio_on_home'] === '1',
+        'audio2_on_home' => ! isset( $_POST['evogt_audio2_on_home'] ) || $_POST['evogt_audio2_on_home'] === '1',
+    );
+
     // Same file in both slots is pointless; a lone second slot moves up to the first.
     foreach ( array( array( 'transcription_attachment_id', 'transcription2_attachment_id' ), array( 'audio_attachment_id', 'audio2_attachment_id' ) ) as $pair ) {
         list( $first, $second ) = $pair;
@@ -197,8 +211,14 @@ function evogt_handle_save_work() {
         if ( ! $ids[ $first ] && $ids[ $second ] ) {
             $ids[ $first ]  = $ids[ $second ];
             $ids[ $second ] = 0;
+            if ( $first === 'audio_attachment_id' ) {
+                $flags['audio_on_home'] = $flags['audio2_on_home'];
+            }
         }
     }
+    // An empty slot goes back to the default, so the next upload is shown on the homepage.
+    if ( ! $ids['audio_attachment_id'] )  $flags['audio_on_home']  = true;
+    if ( ! $ids['audio2_attachment_id'] ) $flags['audio2_on_home'] = true;
 
     // Visibility of the original scans (only when the list was part of the form).
     $hidden_files = null;
@@ -207,7 +227,7 @@ function evogt_handle_save_work() {
     }
 
     try {
-        $result = evogt_update_work( $id, array_merge( $ids, array(
+        $result = evogt_update_work( $id, array_merge( $ids, $flags, array(
             'title'           => $title,
             'comment'         => $comment,
             'hidden_file_ids' => $hidden_files,

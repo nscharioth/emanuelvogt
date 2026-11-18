@@ -12,6 +12,8 @@ as the server copy:
   updated_at                   TEXT     set by the plugin on every change (UTC)
   transcription2_attachment_id INTEGER  second transcribed PDF (plugin schema version 2)
   audio2_attachment_id         INTEGER  second recording (plugin schema version 2)
+  audio_on_home                INTEGER  1 = list recording 1 on the homepage, 0 = work dialog only (schema 3)
+  audio2_on_home               INTEGER  same for recording 2 (schema 3)
 
 Note: SQLite does not allow non-constant defaults in ALTER TABLE, so
 updated_at has no default. The ALTER statements are identical to the ones
@@ -34,6 +36,8 @@ COLUMNS = {
     "updated_at": "ALTER TABLE works ADD COLUMN updated_at TEXT",
     "transcription2_attachment_id": "ALTER TABLE works ADD COLUMN transcription2_attachment_id INTEGER",
     "audio2_attachment_id": "ALTER TABLE works ADD COLUMN audio2_attachment_id INTEGER",
+    "audio_on_home": "ALTER TABLE works ADD COLUMN audio_on_home INTEGER NOT NULL DEFAULT 1",
+    "audio2_on_home": "ALTER TABLE works ADD COLUMN audio2_on_home INTEGER NOT NULL DEFAULT 1",
 }
 INDEX_SQL = [
     "CREATE INDEX IF NOT EXISTS idx_works_audio_attachment ON works(audio_attachment_id)",

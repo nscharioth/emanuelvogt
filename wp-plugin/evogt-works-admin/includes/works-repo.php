@@ -96,7 +96,8 @@ function evogt_get_work( $id ) {
 
     $stmt = $db->prepare( 'SELECT id, work_number, title, genre, instrumentation, year, notes, comment,
                                   transcription_attachment_id, transcription2_attachment_id,
-                                  audio_attachment_id, audio2_attachment_id, updated_at
+                                  audio_attachment_id, audio2_attachment_id,
+                                  audio_on_home, audio2_on_home, updated_at
                            FROM works WHERE id = ?' );
     $stmt->execute( array( (int) $id ) );
     $work = $stmt->fetch( PDO::FETCH_ASSOC );
@@ -153,6 +154,7 @@ function evogt_get_work_files( $id, $include_hidden = false ) {
  * $data: title (string), comment (string|null),
  *        transcription_attachment_id, transcription2_attachment_id,
  *        audio_attachment_id, audio2_attachment_id (int|null),
+ *        audio_on_home, audio2_on_home (bool: list the recording on the homepage),
  *        hidden_file_ids (int[]|null: ids of this work's scans to hide; null = leave unchanged)
  */
 function evogt_update_work( $id, array $data ) {
@@ -173,6 +175,8 @@ function evogt_update_work( $id, array $data ) {
                                transcription2_attachment_id = :t2,
                                audio_attachment_id = :a1,
                                audio2_attachment_id = :a2,
+                               audio_on_home = :h1,
+                               audio2_on_home = :h2,
                                updated_at = datetime('now')
                            WHERE id = :id" );
     $stmt->bindValue( ':title', (string) $data['title'] );
@@ -181,6 +185,9 @@ function evogt_update_work( $id, array $data ) {
         $v = $int_or_null( $key );
         $stmt->bindValue( $param, $v, $v === null ? PDO::PARAM_NULL : PDO::PARAM_INT );
     }
+    // Default 1: a recording is listed on the homepage unless unticked.
+    $stmt->bindValue( ':h1', array_key_exists( 'audio_on_home', $data ) ? ( $data['audio_on_home'] ? 1 : 0 ) : 1, PDO::PARAM_INT );
+    $stmt->bindValue( ':h2', array_key_exists( 'audio2_on_home', $data ) ? ( $data['audio2_on_home'] ? 1 : 0 ) : 1, PDO::PARAM_INT );
     $stmt->bindValue( ':id', (int) $id, PDO::PARAM_INT );
 
     $db->beginTransaction();

@@ -28,6 +28,8 @@ Represents a musical composition.
 | `updated_at` | TEXT | Set by the plugin on every change (UTC). No default: SQLite forbids non-constant defaults in ALTER TABLE (Phase 12). |
 | `transcription2_attachment_id` | INTEGER | Second transcribed PDF, same rules as the first (plugin schema 2). |
 | `audio2_attachment_id` | INTEGER | Second recording, same rules as the first (plugin schema 2). |
+| `audio_on_home` | INTEGER NOT NULL DEFAULT 1 | 1 = recording 1 is listed in the homepage "Aufnahmen" section; 0 = only in the work dialog (plugin schema 3). |
+| `audio2_on_home` | INTEGER NOT NULL DEFAULT 1 | Same for recording 2 (plugin schema 3). |
 
 ### `files`
 Represents a digital file in the archive.

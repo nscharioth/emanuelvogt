@@ -5,7 +5,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-const EVOGT_SCHEMA_VERSION = 2;
+const EVOGT_SCHEMA_VERSION = 3;
 
 /**
  * Columns added by this plugin => ALTER statement.
@@ -21,6 +21,9 @@ function evogt_schema_columns() {
         // Schema version 2: second transcribed PDF and second recording per work
         'transcription2_attachment_id' => 'ALTER TABLE works ADD COLUMN transcription2_attachment_id INTEGER',
         'audio2_attachment_id'         => 'ALTER TABLE works ADD COLUMN audio2_attachment_id INTEGER',
+        // Schema version 3: per recording, show it on the homepage ("Aufnahmen") or only in the work dialog
+        'audio_on_home'                => 'ALTER TABLE works ADD COLUMN audio_on_home INTEGER NOT NULL DEFAULT 1',
+        'audio2_on_home'               => 'ALTER TABLE works ADD COLUMN audio2_on_home INTEGER NOT NULL DEFAULT 1',
     );
 }
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: EmanuelVogt Werkverzeichnis
  * Description: Verwaltung der Werke des Emanuel-Vogt-Archivs (SQLite archive.db): Titel, Neusatz-PDF, Aufnahme, Kommentar. Stellt die REST-API evogt/v1 für das Theme bereit.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires PHP: 7.4
  * Author: Emanuel-Vogt-Archiv
  * Text Domain: evogt
@@ -10,7 +10,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EVOGT_PLUGIN_VERSION', '1.1.0' );
+define( 'EVOGT_PLUGIN_VERSION', '1.2.0' );
 define( 'EVOGT_PLUGIN_FILE', __FILE__ );
 define( 'EVOGT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EVOGT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

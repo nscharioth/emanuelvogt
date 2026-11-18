@@ -141,7 +141,8 @@ function evogt_work_attachments( array $work, array $columns, $kind ) {
 }
 
 /**
- * Works with a linked recording, newest recording first (feeds the "Aufnahmen" tiles).
+ * Recordings marked for the homepage, newest first (feeds the "Aufnahmen" tiles).
+ * Recordings with the homepage flag unticked appear only in the work dialog (/work/{id}).
  */
 function evogt_api_get_recordings() {
     $db = evogt_get_db();
@@ -153,11 +154,14 @@ function evogt_api_get_recordings() {
     }
 
     try {
-        if ( ! in_array( 'audio2_attachment_id', evogt_table_columns( $db, 'works' ), true ) ) {
+        $cols = evogt_table_columns( $db, 'works' );
+        if ( ! in_array( 'audio2_attachment_id', $cols, true ) ) {
             return new WP_REST_Response( array(), 200 ); // schema not migrated yet
         }
-        $rows = $db->query( 'SELECT id, work_number, title, genre, audio_attachment_id, audio2_attachment_id FROM works
-                             WHERE audio_attachment_id IS NOT NULL OR audio2_attachment_id IS NOT NULL' )
+        // Before schema 3 every recording was shown on the homepage.
+        $home = in_array( 'audio2_on_home', $cols, true ) ? 'audio_on_home, audio2_on_home' : '1 AS audio_on_home, 1 AS audio2_on_home';
+        $rows = $db->query( "SELECT id, work_number, title, genre, audio_attachment_id, audio2_attachment_id, $home FROM works
+                             WHERE audio_attachment_id IS NOT NULL OR audio2_attachment_id IS NOT NULL" )
                    ->fetchAll( PDO::FETCH_ASSOC );
     } catch ( PDOException $e ) {
         return evogt_rest_db_error( $e );
@@ -165,8 +169,8 @@ function evogt_api_get_recordings() {
 
     $recordings = array();
     foreach ( $rows as $row ) {
-      foreach ( array( 'audio_attachment_id', 'audio2_attachment_id' ) as $col ) {
-        if ( empty( $row[ $col ] ) ) continue;
+      foreach ( array( 'audio_attachment_id' => 'audio_on_home', 'audio2_attachment_id' => 'audio2_on_home' ) as $col => $flag ) {
+        if ( empty( $row[ $col ] ) || ! (int) $row[ $flag ] ) continue; // unticked: only in the work dialog
         $audio = evogt_attachment_item( $row[ $col ], 'audio' );
         if ( ! $audio ) {
             error_log( 'evogt: work ' . $row['id'] . ' references missing audio attachment #' . $row[ $col ] );
