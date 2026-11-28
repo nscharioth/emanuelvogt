@@ -819,6 +819,7 @@ footer {
 
     .evogt-custom-brand-wrap img {
         height: 54px !important;
+        width: 85px !important; /* desktop size is set inline; keep phones as before */
     }
 
     /* --- App Container --- */
@@ -970,6 +971,7 @@ footer {
 
     .evogt-custom-brand-wrap img {
         height: 44px !important;
+        width: 85px !important; /* desktop size is set inline; keep phones as before */
     }
 
     .app-container {
